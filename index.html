@@ -574,7 +574,7 @@ function draw(){
       mx.fillStyle="#ff2a2a";mx.strokeStyle="#000";mx.lineWidth=2*d;mx.beginPath();mx.arc(tx,ty,8*d,0,7);mx.fill();mx.stroke();
       const lab=$("mlab").dataset.t||"";
       if(lab){mx.font=`700 ${15*d}px "Saira Condensed",sans-serif`;mx.textAlign="left";
-        const brg=`BEARING ${S.B.toFixed(1)}°`,tw=Math.max(mx.measureText(lab).width,mx.measureText(brg).width)+12*d;
+        const brg=`BEARING ${W_aim()}°`,tw=Math.max(mx.measureText(lab).width,mx.measureText(brg).width)+12*d;
         let lx=tx+16*d,ly=ty-16*d;if(lx+tw>w)lx=tx-16*d-tw;if(ly<42*d)ly=ty+52*d;
         mx.fillStyle="rgba(0,0,0,.75)";mx.fillRect(lx,ly-39*d,tw,45*d);
         mx.fillStyle="#ffd23f";mx.fillText(brg,lx+6*d,ly-22*d);mx.fillStyle="#fff";mx.fillText(lab,lx+6*d,ly);}
