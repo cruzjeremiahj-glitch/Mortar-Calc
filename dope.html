@@ -14,10 +14,10 @@ PICTURE: the device face: big white readout of elevation and wind beside the ran
 COLOUR and TYPE: black, greys and white only; Saira Condensed numerals + Barlow text
 LAYOUT: rifle profiles strip, device, conditions + setup, live dope card table
 */
-:root{color-scheme:light;
+:root{color-scheme:dark;
 --bg:light-dark(#efefef,#0a0a0a);--ink:light-dark(#111,#ededed);--mute:light-dark(#5f5f5f,#9a9a9a);
 --card:light-dark(#ffffff,#161616);--line:light-dark(#d4d4d4,#2c2c2c);--hi:light-dark(#e4e4e4,#262626)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.num{font-family:"Saira Condensed",Barlow,sans-serif}
@@ -84,7 +84,23 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .err{color:var(--ink);font-weight:600;border-left:3px solid var(--ink);padding-left:8px;margin:10px 0 0;display:none}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.big small{font-size:18px}.dev{grid-template-columns:minmax(0,1fr)}.clock{grid-template-columns:repeat(4,minmax(0,1fr))}table{font-size:14px}th,td{padding:6px}}
-.appsw{font:inherit;font-weight:800;color:#fff;background-color:#000;border:2px solid #000;border-radius:14px;padding:2px 58px 4px 14px;max-width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 26px) 55%,calc(100% - 16px) 55%;background-size:10px 10px;background-repeat:no-repeat}.appsw option{color:#fff;background:#000}</style>
+.appsw{font:inherit;font-weight:800;color:#fff;background-color:#000;border:2px solid #000;border-radius:14px;padding:2px 58px 4px 14px;max-width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 26px) 55%,calc(100% - 16px) 55%;background-size:10px 10px;background-repeat:no-repeat}.appsw option{color:#fff;background:#000}
+/* dark theme: black page, panels a step lighter */
+:root{--bg:#000;--ink:#ededed;--mute:#9a9a9a;--card:#151515;--line:#2b2b2b;--hi:#232323}
+body{background:#000}
+.panel,.dev,.wbox,.ctl,.gform,.mstrip,.mapwrap{background:#151515;border-color:#2b2b2b}
+.ctl .csec,.ctl .gform,.ctl .ccorr{background:transparent}
+.lcd{background:#0b0b0b;border-color:#2b2b2b}
+#range,#brg,.xs,.gform input,.cbar input[type=number]{background:#0b0b0b;border-color:#333}
+button,select{background:#222;border-color:#363636;color:#f2f2f2}
+button:hover{background:#2c2c2c}
+button[aria-pressed=true]{background:#f2f2f2;color:#000;border-color:#f2f2f2}
+.ccorr button[aria-pressed=true]{background:#ffd23f;color:#000;border-color:#ffd23f}
+.ccorr .ccomp .cmid{background:#3a3a3a;color:#fff}
+.fire2,#fire{background:#b3141b;border-color:#d4262d;color:#fff}
+.appsw{background-color:#151515;border-color:#2b2b2b}
+.appsw option{background:#151515}
+</style>
 </head>
 <body>
 <header class="band">

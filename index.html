@@ -18,10 +18,10 @@ PICTURE: the device face: charge, mils and turn-to bearing in big white numerals
 COLOUR and TYPE: black, greys and white only; Saira Condensed numerals + Barlow text
 LAYOUT: mortar strip, device, corrections + wind + setup, range table + drill
 */
-:root{color-scheme:light;
+:root{color-scheme:dark;
 --bg:light-dark(#efefef,#0a0a0a);--ink:light-dark(#111,#ededed);--mute:light-dark(#5f5f5f,#9a9a9a);
 --card:light-dark(#ffffff,#161616);--line:light-dark(#d4d4d4,#2c2c2c);--hi:light-dark(#e4e4e4,#262626)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.num{font-family:"Saira Condensed",Barlow,sans-serif}
@@ -189,6 +189,22 @@ summary{cursor:pointer;min-height:32px}
 .wrow input,.wrow select{font:700 18px "Saira Condensed",sans-serif;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:0 8px;min-height:40px;width:100%}
 .wrow button{min-height:40px;padding:0 10px}
 .appsw{font:inherit;font-weight:800;color:#fff;background-color:#000;border:2px solid #000;border-radius:14px;padding:2px 58px 4px 14px;max-width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 26px) 55%,calc(100% - 16px) 55%;background-size:10px 10px;background-repeat:no-repeat}.appsw option{color:#fff;background:#000}.ctl{border:1px solid var(--line);border-radius:14px;background:#000;overflow:hidden}.ctl .csec,.ctl .gform{border:0;border-radius:0;background:transparent;padding:8px 12px}.ctl>*+*{border-top:1px solid #2a2a2a!important}.ctl .gform label{font:600 12px Barlow,sans-serif;letter-spacing:.06em;color:#9a9a9a;text-transform:uppercase}.ctl .gform input{min-height:36px;font-size:18px}.ctl .gform button{min-height:32px}.ctl .ccorr{padding:8px 12px 10px}.ctl select{font-size:15px;padding-left:8px;padding-right:18px}.ctl .wrow{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+
+/* dark theme: black page, panels a step lighter */
+:root{--bg:#000;--ink:#ededed;--mute:#9a9a9a;--card:#151515;--line:#2b2b2b;--hi:#232323}
+body{background:#000}
+.panel,.dev,.wbox,.ctl,.gform,.mstrip,.mapwrap{background:#151515;border-color:#2b2b2b}
+.ctl .csec,.ctl .gform,.ctl .ccorr{background:transparent}
+.lcd{background:#0b0b0b;border-color:#2b2b2b}
+#range,#brg,.xs,.gform input,.cbar input[type=number]{background:#0b0b0b;border-color:#333}
+button,select{background:#222;border-color:#363636;color:#f2f2f2}
+button:hover{background:#2c2c2c}
+button[aria-pressed=true]{background:#f2f2f2;color:#000;border-color:#f2f2f2}
+.ccorr button[aria-pressed=true]{background:#ffd23f;color:#000;border-color:#ffd23f}
+.ccorr .ccomp .cmid{background:#3a3a3a;color:#fff}
+.fire2,#fire{background:#b3141b;border-color:#d4262d;color:#fff}
+.appsw{background-color:#151515;border-color:#2b2b2b}
+.appsw option{background:#151515}
 </style>
 
 </head>
