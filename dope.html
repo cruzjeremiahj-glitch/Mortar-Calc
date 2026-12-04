@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bellum Dope Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: field kit, terse and exact, like a shooter's data book
+IDEA: a matte-black handheld ballistic computer, one dope card per rifle
+PICTURE: the device face: big white readout of elevation and wind beside the range dial
+COLOUR and TYPE: black, greys and white only; Saira Condensed numerals + Barlow text
+LAYOUT: rifle profiles strip, device, conditions + setup, live dope card table
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#efefef,#0a0a0a);--ink:light-dark(#111,#ededed);--mute:light-dark(#5f5f5f,#9a9a9a);
+--card:light-dark(#ffffff,#161616);--line:light-dark(#d4d4d4,#2c2c2c);--hi:light-dark(#e4e4e4,#262626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Saira Condensed",Barlow,sans-serif}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px);max-width:1240px;margin:0 auto}
+header.band{padding-bottom:0}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 4px;font-weight:700}
+.sub{color:var(--mute);margin:0}
+button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 14px}
+button:hover{background:var(--hi)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.profs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.prof{font-family:"Saira Condensed",sans-serif;font-size:18px}
+.grp{flex-basis:100%;font:600 13px "Saira Condensed",sans-serif;color:var(--mute);margin:6px 0 -2px}
+.dev{background:#0f0f0f;color:#f2f2f2;border-radius:22px;padding:clamp(16px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,2.4vw,28px);border:1px solid #2a2a2a;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 18px 40px -18px rgba(0,0,0,.6)}
+.rng label{display:block;font-size:15px;color:#b5b5b5;margin-bottom:6px}
+.rbox{display:flex;gap:8px}
+#range{flex:1;width:100%;font:700 clamp(48px,8vw,76px)/1 "Saira Condensed",sans-serif;background:#000;color:#fff;border:2px solid #3a3a3a;border-radius:14px;padding:6px 14px;text-align:right}
+#range:focus{outline:3px solid #fff;outline-offset:2px}
+.unit{align-self:center;font:600 22px "Saira Condensed",sans-serif;color:#b5b5b5}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.dev button{background:#222;border-color:#3a3a3a;color:#f2f2f2}
+.dev button:hover{background:#2e2e2e}
+input[type=range]{width:100%;accent-color:#d9d9d9;margin-top:14px;height:28px}
+.hint{font-size:14px;color:#9d9d9d;margin:8px 0 0}
+.lcd{background:#1b1b1b;color:#fafafa;border-radius:14px;padding:clamp(14px,2vw,22px);border:2px solid #333;box-shadow:inset 0 3px 12px rgba(0,0,0,.6);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 18px}
+.cell .k{font:600 15px "Saira Condensed",sans-serif;color:#9d9d9d}
+.big{font:700 clamp(48px,7vw,84px)/.95 "Saira Condensed",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big small{display:block;font-size:24px;line-height:1.2;margin-top:2px;color:#cfcfcf}
+.mil{font:600 17px/1.25 "Saira Condensed",sans-serif;color:#bdbdbd;margin-top:4px}
+.foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 22px;border-top:1px solid #3a3a3a;padding-top:8px;margin-top:6px;font:500 16px "Saira Condensed",sans-serif;color:#d0d0d0}
+.foot b{color:#fff}
+.warn{grid-column:1/-1;color:#fff;font-weight:600;font-size:15px;display:none;border-left:3px solid #fff;padding-left:8px}
+h2{font-size:26px;margin:0 0 12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.fld label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;font:16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.fld textarea{padding:10px;min-height:220px;font:15px/1.5 ui-monospace,Consolas,monospace}
+.fld .note{font-size:13px;color:var(--mute);margin-top:3px}
+.clock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.clock button{padding:0;min-height:40px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2vw,24px)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.chip button{border:0;border-radius:0;min-height:40px;background:transparent}
+.chip button+button{border-left:1px solid var(--line);color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 15px "Saira Condensed",sans-serif;color:var(--mute)}
+th:first-child,td:first-child{text-align:left}
+tr.on td{background:var(--ink);color:var(--bg);font-weight:700}
+tbody tr{cursor:pointer}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.small{font-size:14px;color:var(--mute)}
+.fld input.need{border:2px solid #fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.shotgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.shotgrid{grid-template-columns:minmax(0,1fr)}}
+.gband{grid-column:1/-1;font:600 16px "Saira Condensed",sans-serif;color:#d0d0d0}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:clamp(16px,3vw,28px);width:min(640px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+.err{color:var(--ink);font-weight:600;border-left:3px solid var(--ink);padding-left:8px;margin:10px 0 0;display:none}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.big small{font-size:18px}.dev{grid-template-columns:minmax(0,1fr)}.clock{grid-template-columns:repeat(4,minmax(0,1fr))}table{font-size:14px}th,td{padding:6px}}
+.appsw{font:inherit;font-weight:800;color:inherit;background:transparent;border:2px solid currentColor;border-radius:14px;padding:2px 58px 4px 14px;max-width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 26px) 55%,calc(100% - 16px) 55%;background-size:10px 10px;background-repeat:no-repeat}</style>
+</head>
+<body>
+<header class="band">
+<h1 class="apph"><select class="appsw" aria-label="Switch calculator" onchange="location.href=this.value"><option value="index.html">Mortar Calculator</option><option value="dope.html" selected>Dope Calculator</option></select></h1>
+<p class="sub" id="sub">Type a range, read your clicks.</p>
+<div class="profs" id="profs"></div>
+</header>
+
+<main>
+<section class="band">
+<div class="dev">
+  <div class="rng">
+    <label for="range">Range to target (B-TAK DIST)</label>
+    <div class="rbox"><input id="range" type="number" inputmode="numeric" min="50" max="1800" step="1" value="600" autofocus><span class="unit">m</span></div>
+    <div class="steps"><button data-step="-50">−50</button><button data-step="-10">−10</button><button data-step="10">+10</button><button data-step="50">+50</button></div>
+    <input id="slider" type="range" min="50" max="1800" step="5" value="600" aria-label="Range slider">
+    <p class="hint">↑/↓ = ±10 m, Shift = ±50 m. Click a table row to jump to it.</p>
+  </div>
+  <div class="lcd" aria-live="polite">
+    <div class="cell"><div class="k">ELEVATION</div><div class="big" id="oE">—</div><div class="mil" id="oEm"></div></div>
+    <div class="cell"><div class="k" id="wK">WIND</div><div class="big" id="oW">—</div><div class="mil" id="oWm"></div></div><div class="gband" id="oG"></div>
+    <div class="foot"><span>Hold <b id="oH">—</b></span><span>Shot-to-shot spread <b id="oS">—</b></span><span>Flight time <b id="oT">—</b></span><span>Lead per 1 m/s target <b id="oL">—</b></span></div>
+    <div class="warn" id="oWarn"></div>
+  </div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="panel shot">
+  <h2>This shot <span class="small" style="font-weight:400">· read off the B-TAK and watch</span></h2>
+  <div class="shotgrid">
+    <div class="fld"><label for="ws">Wind (m/s)</label>
+      <div style="display:flex;gap:8px"><input id="ws" type="text" inputmode="decimal" placeholder="e.g. 7-9" autocomplete="off" style="flex:1;font-size:20px;font-weight:600"><button id="noWind" style="flex:none">No wind</button></div>
+      <div class="note">Type it like the B-TAK shows it: <b>7-9</b> or <b>8</b>.</div></div>
+    <div class="fld" id="compassBox"><label>Wind from</label><div class="seg" id="wq"></div>
+      <input id="wdir" type="number" inputmode="decimal" min="0" max="360" step="5" value="180" aria-label="Wind from, degrees" style="margin-top:6px;max-width:120px"></div>
+    <div class="fld"><label for="brg">Bearing (B-TAK cursor)</label><input id="brg" type="number" inputmode="decimal" min="0" max="360" step="1" placeholder="e.g. 270" style="font-size:20px;font-weight:600">
+      <div class="note">The cursor grid's BEARING, or your watch while facing the target.</div></div>
+  </div>
+  <div class="shotgrid" style="margin-top:12px">
+    <div class="fld"><label for="tel">Target ELEV (m)</label><input id="tel" type="number" inputmode="decimal" step="1" placeholder="cursor on target" style="font-size:20px;font-weight:600"></div>
+    <div class="fld"><label for="myel">Your ELEV (m)</label><input id="myel" type="number" inputmode="decimal" step="1" placeholder="cursor on you (Space)" style="font-size:20px;font-weight:600"><div class="note">Only changes when you move position.</div></div>
+    <div class="fld"><label>Height difference</label><p id="hNote" class="small" style="margin:10px 0 0">Fill both heights to correct for uphill/downhill.</p></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px">
+    <p class="small" id="relNote" style="margin:0"></p>
+  </div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="two">
+<div class="panel">
+  <h2>Conditions</h2>
+  <div class="fld" style="margin-bottom:14px"><label for="map">Map</label>
+    <select id="map"></select>
+    <div class="note" id="mapNote"></div>
+  </div>
+  <div id="condBox" class="small" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;margin-top:4px"></div>
+  <p class="small" style="margin:10px 0 0">These come from the game files for the selected map, so there is nothing to type here.</p>
+</div>
+<div class="panel">
+  <h2>Setup</h2>
+  <div class="fld"><label>Spin drift</label><div class="seg" id="spin"><button data-s="1">Include</button><button data-s="0">Ignore</button></div></div>
+  <div class="grid" style="margin-top:14px">
+    <div class="fld"><label for="te">Elevation trim (clicks)</label><input id="te" type="number" step="1" value="0"><div class="note">Shots low → add + clicks</div></div>
+    <div class="fld"><label for="tw">Wind trim (clicks)</label><input id="tw" type="number" step="1" value="0"><div class="note">Shots left → add + (dial R)</div></div>
+  </div>
+  <p class="small" id="model"></p>
+  <p class="small">Data source: Bellum game files (bullet stats, scope mounting, map weather). Earth rotation and spin drift are modeled like the game does.</p>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="panel">
+  <h2 id="tTitle">Dope card for these conditions</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Range</th><th id="thE">Elevation</th><th>Clicks</th><th id="thW">Windage</th><th>Wind per 1 m/s</th><th>Flight time</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+</div>
+</section>
+</main>
+
+<dialog id="dlg">
+  <h2 id="dTitle">New rifle profile</h2>
+  <div class="grid">
+    <div class="fld"><label for="pName">Name</label><input id="pName" placeholder="T-5000 .338 Lapua"></div>
+    <div class="fld"><label for="pClick">Mil per click</label><input id="pClick" type="number" step="0.01" value="0.1"></div>
+  </div>
+  <div class="fld" style="margin-top:14px"><label for="pRows">Dope card: one row per line — range, dial clicks with U/D, wind clicks per 1 m/s (optional)</label>
+    <textarea id="pRows" placeholder="100 45D 0.3&#10;200 41D 0.7&#10;300 34D 1.1&#10;…"></textarea>
+    <div class="note">Copy the RANGE, DIAL and WIND columns from the in-game card. At least 4 rows. The calculator fits a bullet model to them, so the profile reproduces the card exactly.</div>
+  </div>
+  <p class="err" id="pErr"></p>
+  <div class="row"><button id="pDel" hidden>Delete profile</button><button id="pCancel">Cancel</button><button id="pSave" aria-pressed="true">Save profile</button></div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const G7=[[0,.1198],[.05,.1197],[.1,.1196],[.15,.1194],[.2,.1193],[.25,.1194],[.3,.1194],[.35,.1194],[.4,.1193],[.45,.1193],[.5,.1194],[.55,.1193],[.6,.1194],[.65,.1197],[.7,.1202],[.725,.1207],[.75,.1215],[.775,.1226],[.8,.1242],[.825,.1266],[.85,.1306],[.875,.1368],[.9,.1464],[.925,.166],[.95,.2054],[.975,.2993],[1,.3803],[1.025,.4015],[1.05,.4043],[1.075,.4034],[1.1,.4014],[1.125,.3987],[1.15,.3955],[1.2,.3884],[1.25,.381],[1.3,.3732],[1.35,.3657],[1.4,.358],[1.5,.344],[1.55,.3376],[1.6,.3315],[1.65,.326],[1.7,.3209],[1.75,.316],[1.8,.3117],[1.85,.3078],[1.9,.3042],[1.95,.301],[2,.298],[2.1,.2922],[2.2,.2864],[2.3,.2807],[2.4,.2752],[2.5,.2697],[2.6,.2643],[2.8,.2541],[3,.2449],[4,.2]];
+const SH=0.04411;
+function cd(m){for(let i=0;i<G7.length-1;i++){const a=G7[i],b=G7[i+1];if(m<=b[0])return a[1]+(b[1]-a[1])*(m-a[0])/(b[0]-a[0]);}return G7[G7.length-1][1];}
+// Air: pressure from elevation (standard atmosphere), density incl. humidity, speed of sound.
+function atm(T,alt,rh=0){const P=101325*Math.pow(1-2.25577e-5*alt,5.25588),Tk=T+273.15;
+  const es=611.21*Math.exp((18.678-T/234.5)*(T/(257.14+T))),pv=Math.max(0,Math.min(100,rh))/100*es;
+  return[(P-pv)/(287.058*Tk)+pv/(461.495*Tk),331.3*Math.sqrt(1+T/273.15),P];}
+// 2D flight used only for fitting custom cards.
+function fly(mv,bc,T,alt,angDeg,ranges,dt=0.0004){
+  const[rho,c]=atm(T,alt),k=rho*Math.PI/(8*bc*703.07),th=angDeg*Math.PI/180,gx=9.80665*Math.sin(th),gy=9.80665*Math.cos(th);
+  let x=0,y=0,t=0,vx=mv,vy=0,i=0;const out=[];
+  while(i<ranges.length&&t<8){const v=Math.hypot(vx,vy),a=k*cd(v/c)*v;vx-=(a*vx+gx)*dt;vy-=(a*vy+gy)*dt;x+=vx*dt;y+=vy*dt;t+=dt;
+    while(i<ranges.length&&x>=ranges[i]){out.push({y,t});i++;}}
+  while(out.length<ranges.length)out.push({y:NaN,t:NaN});return out;
+}
+// Full 3D flight: line-of-sight frame (x downrange, y up, z right), wind through drag, Earth rotation.
+function fly3(P,C,ranges,mvOverride){
+  const B=P.bullet,mv=mvOverride??muzzle(P,C.temp);
+  const[rho,c]=atm(C.temp,C.alt,C.hum),k=rho*Math.PI/(8*P.bc*703.07),th=C.ang*Math.PI/180,g=9.80665,gx=g*Math.sin(th),gy=g*Math.cos(th);
+  const ca=C.clock*Math.PI/6,wx=-C.ws*Math.cos(ca),wz=-C.ws*Math.sin(ca);
+  let Ox=0,Oy=0,Oz=0;
+  if(C.hdg!==null&&isFinite(C.hdg)){const w=7.2921e-5,ph=C.lat*Math.PI/180,A=C.hdg*Math.PI/180;Ox=w*Math.cos(ph)*Math.cos(A);Oy=w*Math.sin(ph);Oz=-w*Math.cos(ph)*Math.sin(A);}
+  const dt=0.0005;let x=0,y=0,z=0,t=0,vx=mv,vy=0,vz=0,i=0;const out=[];
+  while(i<ranges.length&&t<8){
+    const rx=vx-wx,ry=vy,rz=vz-wz,vr=Math.hypot(rx,ry,rz),a=k*cd(vr/c)*vr;
+    const cx=Oy*vz-Oz*vy,cy=Oz*vx-Ox*vz,cz=Ox*vy-Oy*vx;
+    vx+=(-a*rx-gx-2*cx)*dt;vy+=(-a*ry-gy-2*cy)*dt;vz+=(-a*rz-2*cz)*dt;
+    x+=vx*dt;y+=vy*dt;z+=vz*dt;t+=dt;
+    while(i<ranges.length&&x>=ranges[i]){out.push({y,z,t,v:Math.hypot(vx,vy,vz)});i++;}}
+  while(out.length<ranges.length)out.push({y:NaN,z:NaN,t:NaN,v:NaN});return out;
+}
+const muzzle=(P,T)=>P.mv+(P.bullet?P.bullet.tempSens*(T-15):0);
+// Spin drift: Miller stability + Litz drift formula (bullet drifts right with right-hand twist).
+function spinDrift(P,C,tof){
+  if(!P.bullet)return 4.06*Math.pow(tof,1.83)*0.0254;
+  const b=P.bullet,m=b.massG*15.4324,d=b.diamMM/25.4,l=b.lenMM/b.diamMM,tw=Math.abs(b.twistIn)/d,sgn=b.twistIn<0?-1:1;
+  const[, ,Pa]=atm(C.temp,C.alt,C.hum),Tf=C.temp*9/5+32,vfps=muzzle(P,C.temp)*3.28084;
+  const sg=30*m/(tw*tw*d*d*d*l*(1+l*l))*Math.cbrt(vfps/2800)*((Tf+460)/519)*(29.92/(Pa/3386.39));
+  return sgn*1.25*(sg+1.2)*Math.pow(tof,1.83)*0.0254;
+}
+const BUL={
+  wm300:{massG:14.256,diamMM:7.82,lenMM:38.9,twistIn:10,tempSens:0.45},
+  lm338:{massG:16.2,diamMM:8.5852,lenMM:41,twistIn:10,tempSens:0.2},
+  m80:{massG:9.53,diamMM:7.62,lenMM:28.7,twistIn:12,tempSens:0.55},
+  b303:{massG:11.275,diamMM:7.9248,lenMM:32.5,twistIn:-10,tempSens:0.55},
+  m855:{massG:4.02,diamMM:5.70,lenMM:23.01,twistIn:7,tempSens:0.45}};
+const T5={sh:0.057338,zc:5.781163,click:0.1,travel:165,sfp:20,group:"sniper"};
+const BUILTIN=[
+  {id:"t5000-300wm",name:"T-5000 .300 Win Mag",builtin:true,...T5,mv:869,sd:4,bc:0.31,bullet:BUL.wm300,res:[0.014,-0.012,-0.023,-0.024,-0.023,-0.026,-0.02,-0.025,-0.02,-0.008,-0.003,0.002,0.019,0.021,0.04],rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500]},
+  {id:"t5000-338",name:"T-5000 .338 Lapua",builtin:true,...T5,mv:890,sd:4,bc:0.322,bullet:BUL.lm338,rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700]},
+  {id:"t5000-762",name:"T-5000 7.62×51",builtin:true,...T5,mv:800,sd:1,bc:0.2,bullet:BUL.m80,rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200]},
+  {id:"mrad-300wm",name:"MRAD .300 Win Mag",builtin:true,sh:0.08481,zc:2.864157,unit:"moa",click:0.25,travel:240,ffp:true,group:"sniper",res:[0.0176,-0.018,-0.0268,-0.0282,-0.0286,-0.0275,-0.0267,-0.0223,-0.0174,-0.0164,-0.0079,0.0019,0.0145,0.0242,0.0426],mv:869,sd:4,bc:0.31,bullet:BUL.wm300,rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500]}
+  ,{id:"lee-no32",name:"Lee-Enfield · No.32",group:"sniper",builtin:true,est:true,sh:0.06,zeroR:274.32,unit:"moa",click:1,travel:0,sfp:3.5,mv:744,sd:2,bc:0.24,bullet:BUL.b303,rows:[100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]}
+].map(p=>({...p,rows:p.rows.map(r=>({r}))}));
+const MAPS=[
+  {id:"tsavo",name:"Tsavo",temp:29,alt:530,hum:55,lat:-3.4,base:5,gust:4.5,period:20},
+  {id:"kambori",name:"Kambori",temp:33,alt:330,hum:35,lat:11.7,base:4,gust:3.5},
+  {id:"highlands",name:"Highlands",temp:25,alt:900,hum:65,lat:-15.5,base:3.5,gust:3,period:18},
+  {id:"training",name:"Training Area",temp:15,alt:0,hum:0,lat:0,note:"Training Area uses the game's default air (15 °C, sea level), the same as the printed range cards."},
+  {id:"std",name:"Range card standard (15 °C, sea level)",temp:15,alt:0,hum:0,lat:0}];
+
+// Fit a custom card (muzzle velocity + G7 BC, zero offset solved) so it reproduces the card exactly.
+function fitProfile(P){
+  const rs=P.rows.map(r=>r.r),tgt=P.rows.map(r=>r.dial*P.click);
+  const cost=([mv,bc],dt)=>{if(mv<300||mv>1500||bc<0.05||bc>1.2)return 1e9;const o=fly(mv,bc,15,0,0,rs,dt);const m=o.map((p,i)=>(-p.y+SH)/rs[i]*1000);if(m.some(isNaN))return 1e9;
+    const z=m.reduce((s,v,i)=>s+v-tgt[i],0)/m.length;return m.reduce((s,v,i)=>s+(v-z-tgt[i])**2,0);};
+  let best=null;
+  for(const mv of[750,850,950])for(const bc of[0.22,0.3,0.4]){const c=cost([mv,bc],0.002);if(!best||c<best.c)best={x:[mv,bc],c};}
+  let Sx=[best.x,[best.x[0]+40,best.x[1]],[best.x[0],best.x[1]+0.04]].map(x=>({x,c:cost(x,0.001)}));
+  for(let it=0;it<160;it++){Sx.sort((a,b)=>a.c-b.c);const[b,g,w]=Sx;const cen=[(b.x[0]+g.x[0])/2,(b.x[1]+g.x[1])/2];
+    const pt=f=>[cen[0]+f*(w.x[0]-cen[0]),cen[1]+f*(w.x[1]-cen[1])];
+    const r={x:pt(-1)};r.c=cost(r.x,0.001);
+    if(r.c<b.c){const e={x:pt(-2)};e.c=cost(e.x,0.001);Sx[2]=e.c<r.c?e:r;}
+    else if(r.c<g.c)Sx[2]=r;
+    else{const k={x:pt(0.5)};k.c=cost(k.x,0.001);if(k.c<w.c)Sx[2]=k;else Sx=[b,...[g,w].map(p=>{const x=[(p.x[0]+b.x[0])/2,(p.x[1]+b.x[1])/2];return{x,c:cost(x,0.001)};})];}}
+  Sx.sort((a,b)=>a.c-b.c);const[mv,bc]=Sx[0].x;
+  const o=fly(mv,bc,15,0,0,rs),m=o.map((p,i)=>(-p.y+SH)/rs[i]*1000);
+  const zc=m.reduce((s,v,i)=>s+v-tgt[i],0)/m.length;
+  const res=m.map((v,i)=>tgt[i]-(v-zc));
+  let wmul=1,sc=0,sm=0;P.rows.forEach((r,i)=>{if(r.wind>0&&isFinite(o[i].t)){sc+=r.wind*P.click;sm+=(o[i].t-rs[i]/mv)/rs[i]*1000;}});
+  if(sc>0&&sm>0)wmul=sc/sm;
+  return {...P,mv,bc,sh:SH,zc,res,wmul,sd:0,bullet:null,travel:0};
+}
+
+const S={tel:null,myel:null,range:600,ws:0,wlo:0,whi:0,wtxt:"",clock:3,wmode:"compass",wdir:180,brg:null,temp:15,alt:0,hum:0,lat:0,hdg:null,ang:0,spin:1,te:0,tw:0,map:"std",presets:[],profiles:[],cur:BUILTIN[0].id};
+try{const d=JSON.parse(localStorage.getItem("bellumDope")||"{}");delete d.zero;Object.assign(S,d);}catch(e){}
+// migrate older custom profiles saved with a nested fit object
+if(!S.v2){S.spin=1;S.v2=1;}
+if(!MAPS.find(m=>m.id===S.map))S.map="std";{const M1=MAPS.find(m=>m.id===S.map);Object.assign(S,{temp:M1.temp,alt:M1.alt,hum:M1.hum,lat:M1.lat,ang:0});}
+S.profiles=S.profiles.map(p=>p.fit?{...p,mv:p.fit.mv,bc:p.fit.bc,sh:SH,zc:p.fit.zc,res:p.fit.res,wmul:p.fit.wmul,sd:0,bullet:null,travel:0,fit:undefined}:p);
+if(!S.cur||![...BUILTIN,...(S.profiles||[])].some(p=>p.id===S.cur))S.cur=BUILTIN[0].id;
+const save=()=>{try{localStorage.setItem("bellumDope",JSON.stringify(S));}catch(e){}};
+function ensureZero(P){if(P.zc==null&&P.zeroR){const C0={temp:15,alt:0,hum:0,ang:0,ws:0,clock:0,lat:0,hdg:null};const p=fly3(P,C0,[P.zeroR])[0];P.zc=(-p.y+P.sh)/P.zeroR*1000;}return P;}
+const allProfiles=()=>[...BUILTIN,...S.profiles];
+const prof=()=>ensureZero(allProfiles().find(p=>p.id===S.cur)||BUILTIN[0]);
+function resAt(P,R){if(!P.res)return 0;const rs=P.rows,f=P.res;if(R<=rs[0].r)return f[0];if(R>=rs[rs.length-1].r)return f[f.length-1];
+  for(let i=0;i<rs.length-1;i++)if(R<=rs[i+1].r){const u=(R-rs[i].r)/(rs[i+1].r-rs[i].r);return f[i]+(f[i+1]-f[i])*u;}return 0;}
+const relClock=()=>{if(S.brg===null)return null;return((((S.wdir-S.brg)%360)+360)%360)/30;};
+const geo=()=>{if(S.tel==null||S.myel==null)return null;const d=Math.max(1,+S.range||0),dh=S.tel-S.myel;return{dh,ang:Math.atan2(dh,d)*180/Math.PI,slant:Math.hypot(d,dh)};};
+const cond=(ws)=>{const rc=relClock(),g=geo();return{temp:S.temp,alt:S.alt,hum:S.hum,ang:g?g.ang:S.ang,ws:ws??(rc===null?0:S.ws),clock:rc??0,lat:S.lat,hdg:S.brg};};
+function solve(P,R,p){
+  const C=cond(),base=(-p.y+P.sh)/R*1000-P.zc+resAt(P,R);
+  const elev=base+S.te*cm(P);
+  const mv=muzzle(P,C.temp),windPer=(p.t-R/mv)/R*1000*(P.wmul||1);
+  const sd=S.spin?spinDrift(P,C,p.t):0;
+  // custom profiles scale the integrated wind by their fitted wind factor
+  const zWind=P.wmul&&P.wmul!==1?p.z*P.wmul:p.z;
+  const wind=-(zWind+sd)/R*1000+S.tw*cm(P);
+  return{elev,wind,windPer,t:p.t,hold:base,v:p.v};
+}
+const UF=P=>P.unit==="moa"?0.2908882:1, UN=P=>P.unit==="moa"?"MOA":"mil";
+const cm=P=>P.click*UF(P);
+const inU=(P,m)=>m/UF(P);
+const clk=(P,m)=>{const x=m/cm(P);return Math.sign(x)*Math.round(Math.abs(x)+0.01);};
+const clockName=c=>{const h=Math.round(c)%12||12,d=Math.round(c*30)%360;const side=d===0?"straight ahead (headwind)":d===180?"behind you (tailwind)":d<180?"your right":"your left";return h+" o'clock ("+side+")";};
+const fmtE=(P,m)=>{const c=clk(P,m);if(c===0)return"0";const a=Math.abs(c);if(P.travel&&a>P.travel)return P.travel+(c>0?" U":" D")+" +"+((a-P.travel)*P.click).toFixed(1);return a+(c>0?" U":" D");};
+const rdE=(P,m)=>{const c=clk(P,m);if(c===0)return"0.00";const a=Math.abs(c),d=c>0?" U":" D";if(P.travel&&a>P.travel)return(P.travel*P.click).toFixed(2)+d+" +"+((a-P.travel)*P.click).toFixed(1);return(a*P.click).toFixed(2)+d;};
+const rdW=(P,m)=>{const c=clk(P,m);return c===0?"0.00":(c>0?"R ":"L ")+(Math.abs(c)*P.click).toFixed(2);};
+const fmtW=(P,m)=>{const c=clk(P,m);return c===0?"0":Math.abs(c)+(c>0?" R":" L");};
+function render(){
+  const G=geo(),P=prof(),R=Math.max(50,Math.min(1800,G?G.slant:(+S.range||0))),C=cond();
+  $("hNote").textContent=G?(Math.abs(G.dh)<0.5?"Level shot.":"Target is "+Math.abs(G.dh).toFixed(0)+" m "+(G.dh>0?"higher":"lower")+" ("+(G.dh>0?"uphill ":"downhill ")+Math.abs(G.ang).toFixed(1)+"°). Corrected automatically."):"Fill both heights to correct for uphill/downhill.";
+  const p=fly3(P,C,[R])[0],o=solve(P,R,p),w=$("oWarn");
+  if(isNaN(o.elev)){$("oE").textContent="—";$("oW").textContent="—";w.style.display="block";w.textContent="Out of range for this round.";return;}
+  const ce=clk(P,o.elev),cw=clk(P,o.wind);
+  const over=P.travel&&Math.abs(ce)>P.travel,ec=over?P.travel:Math.abs(ce),hold=over?(Math.abs(ce)-P.travel)*P.click:0;
+  $("oE").innerHTML=(ec*P.click).toFixed(2)+"<small>"+UN(P)+" "+(ce>0?"UP ↑":ce<0?"DOWN ↓":"")+"</small>";
+  const needB=S.ws&&relClock()===null;
+  $("oW").innerHTML=needB?"—<small>ENTER BEARING ↓</small>":(Math.abs(cw)*P.click).toFixed(2)+"<small>"+UN(P)+" "+(cw>0?"RIGHT →":cw<0?"LEFT ←":"")+"</small>";
+  $("brg").classList.toggle("need",!!needB);
+  $("oEm").textContent=ec+(ec===1?" click ":" clicks ")+(ce>0?"up":ce<0?"down":"")+(over?" (turret stop) + hold "+hold.toFixed(1)+" "+UN(P)+" more":"");
+  $("oWm").textContent=needB?"Wind is set, but the app needs the bearing to know which way it pushes.":Math.abs(cw)+(Math.abs(cw)===1?" click ":" clicks ")+(cw>0?"right":cw<0?"left":"")+(S.ws?" · "+inU(P,o.windPer).toFixed(2)+" "+UN(P)+" per m/s":"");
+  const rc=relClock(),M=MAPS.find(m=>m.id===S.map);
+  $("wK").textContent=(S.ws&&rc===null)?"WIND · enter bearing to target":S.ws?"WIND":(S.spin?"WIND · no wind, spin drift only":"WIND · no wind");
+  if(S.ws&&rc!==null&&S.whi>S.wlo){const q1=solve(P,R,fly3(P,cond(S.wlo),[R])[0]),q2=solve(P,R,fly3(P,cond(S.whi),[R])[0]);const c1=clk(P,q1.wind),c2=clk(P,q2.wind),miss=Math.max(Math.abs(q1.wind-o.wind),Math.abs(q2.wind-o.wind))*R/10;
+    const f=c=>(c>0?"R ":c<0?"L ":"")+(Math.abs(c)*P.click).toFixed(2);$("oG").textContent="Dial the middle. At "+S.wlo+" m/s it's "+f(c1)+", at "+S.whi+" m/s it's "+f(c2)+": worst case ±"+Math.round(miss)+" cm"+(miss>25?" — wait for the wind to settle":"")+".";}else $("oG").textContent="";
+  $("relNote").textContent=(rc===null?"Enter the bearing to your target so the wind can be worked out.":"Relative to your shot, that's wind from "+clockName(rc)+".");
+  $("oH").textContent=(o.hold>=0?"+":"")+inU(P,o.hold).toFixed(2)+" "+UN(P)+(P.sfp?" (at "+P.sfp+"×)":"");
+  $("oT").textContent=o.t.toFixed(2)+" s";$("oL").textContent=inU(P,o.t/R*1000).toFixed(2)+" "+UN(P);
+  if(P.sd){const q=fly3(P,C,[R],muzzle(P,C.temp)+P.sd)[0],dm=Math.abs((q.y-p.y)/R*1000);$("oS").textContent="±"+(dm/cm(P)).toFixed(1)+" clk ("+Math.round(Math.abs(q.y-p.y)*100)+" cm)";}
+  else $("oS").textContent="—";
+  const maxR=P.rows[P.rows.length-1].r,msgs=[];
+  if(R>maxR)msgs.push("Past the printed card ("+maxR+" m): confirm with a test shot.");
+  if(P.travel&&Math.abs(ce)>P.travel)msgs.push("Past the turret stop ("+P.travel+" clicks): dial "+P.travel+" "+(ce>0?"U":"D")+" and hold "+((Math.abs(ce)-P.travel)*P.click).toFixed(1)+" "+UN(P)+" more.");
+  if(P.note)msgs.push(P.note);
+  if(P.est)msgs.push("Bullet, speed, zero and clicks are from the game files; the scope height is estimated, so long shots may be a click off. Check with a test shot.");
+  w.style.display=msgs.length?"block":"none";w.textContent=msgs.join(" ");
+  const TB=P.rows.map(r=>r.r),rows=fly3(P,C,TB);
+  let near=TB.reduce((a,b)=>Math.abs(b-R)<Math.abs(a-R)?b:a,TB[0]);
+  $("tb").innerHTML=TB.map((r,i)=>{const s=solve(P,r,rows[i]);return `<tr data-r="${r}" class="${r===near?"on":""}"><td>${r} m</td><td>${rdE(P,s.elev)}</td><td>${fmtE(P,s.elev)}</td><td>${rdW(P,s.wind)}</td><td>${(s.windPer/cm(P)).toFixed(1)} clk</td><td>${s.t.toFixed(2)} s</td></tr>`;}).join("");
+  $("sub").textContent=P.name+" · "+(P.unit==="moa"?(P.click===0.25?"¼":P.click===0.5?"½":P.click)+" MOA":P.click+" mil")+" per click. Type a range, read your clicks.";
+  $("thE").textContent="Elevation ("+UN(P)+")";$("thW").textContent="Windage ("+UN(P)+")";
+  $("tTitle").textContent="Dope card: "+P.name;
+  $("model").textContent=P.bullet?("Game data: "+P.mv+" m/s ±"+P.sd+" (at 15 °C, "+(P.bullet.tempSens>=0?"+":"")+P.bullet.tempSens+" m/s per °C), G7 BC "+P.bc+", "+P.bullet.massG+" g, 1:"+P.bullet.twistIn+"\" twist. Now firing at "+muzzle(P,S.temp).toFixed(0)+" m/s."+(P.ffp?" First focal plane: reticle holds work at any zoom.":P.sfp?" Reticle holds are exact at "+P.sfp+"× zoom.":"")+(P.zeroR?" Zeroed at "+Math.round(P.zeroR)+" m.":"")+(P.bullet.twistIn<0?" Left-hand twist: spin drift goes left.":"")):("Fitted to your card: G7 BC "+P.bc.toFixed(3)+", "+Math.round(P.mv)+" m/s. Reproduces the card exactly at 15 °C, sea level.");
+  save();
+}
+function drawProfiles(){
+  const el=$("profs");el.innerHTML="";
+  let last=null;
+  for(const p of allProfiles()){const g=p.group||"custom";if(g!==last){const lb=document.createElement("span");lb.className="grp";lb.textContent=g==="sniper"?"Bolt-action rifles":"Your rifles";el.appendChild(lb);last=g;}
+    const b=document.createElement("button");b.className="prof";b.textContent=p.name;b.dataset.id=p.id;b.setAttribute("aria-pressed",p.id===S.cur);el.appendChild(b);}
+  const a=document.createElement("button");a.id="pAddProf";a.textContent="+ Add rifle";el.appendChild(a);
+  if(!prof().builtin){const e=document.createElement("button");e.id="pEdit";e.textContent="Edit this profile";el.appendChild(e);}
+}
+$("profs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="pAddProf")return openDlg(null);
+  if(b.id==="pEdit")return openDlg(prof());
+  S.cur=b.dataset.id;drawProfiles();render();});
+let editing=null;
+function openDlg(P){editing=P;$("dTitle").textContent=P?"Edit rifle profile":"New rifle profile";$("pErr").style.display="none";
+  $("pName").value=P?P.name:"";$("pClick").value=P?P.click:0.1;
+  $("pRows").value=P?P.rows.map(r=>{const c=Math.round(r.dial);return r.r+" "+Math.abs(c)+(c>=0?"U":"D")+(r.wind?" "+r.wind:"");}).join("\n"):"";
+  $("pDel").hidden=!P;$("dlg").showModal();$("pName").focus();}
+$("pCancel").addEventListener("click",()=>$("dlg").close());
+$("pDel").addEventListener("click",()=>{S.profiles=S.profiles.filter(p=>p!==editing);S.cur=BUILTIN[0].id;$("dlg").close();drawProfiles();render();});
+$("pSave").addEventListener("click",()=>{
+  const err=m=>{$("pErr").textContent=m;$("pErr").style.display="block";};
+  const name=$("pName").value.trim(),click=parseFloat($("pClick").value);
+  if(!name)return err("Give the profile a name.");if(!(click>0))return err("Mil per click must be a positive number.");
+  const rows=[];
+  for(const line of $("pRows").value.split(/\n/)){const t=line.trim();if(!t)continue;
+    const m=t.match(/^(\d+(?:\.\d+)?)\s*m?\s*[,;\s]\s*([+-]?\d+(?:\.\d+)?)\s*([UuDd])?(?:\s*[,;\s]\s*(\d+(?:\.\d+)?))?/);
+    if(!m)return err("Couldn't read this line: "+t);
+    let d=parseFloat(m[2]);if(m[3])d=Math.abs(d)*(/[Uu]/.test(m[3])?1:-1);
+    rows.push({r:parseFloat(m[1]),dial:d,wind:m[4]?parseFloat(m[4]):0});}
+  rows.sort((a,b)=>a.r-b.r);
+  if(rows.length<4)return err("Enter at least 4 rows from the card.");
+  $("pSave").textContent="Fitting…";
+  setTimeout(()=>{
+    const P=fitProfile({id:editing?editing.id:"p"+Date.now(),name,click,rows});
+    if(editing)S.profiles[S.profiles.indexOf(editing)]=P;else S.profiles.push(P);
+    S.cur=P.id;$("pSave").textContent="Save profile";$("dlg").close();drawProfiles();render();},20);
+});
+function syncInputs(){
+  $("range").value=S.range;$("slider").value=S.range;
+  for(const k of["te","tw"])$(k).value=S[k];
+  {const M0=MAPS.find(m=>m.id===S.map)||MAPS.find(m=>m.id==="std");$("condBox").innerHTML=[["Temperature",M0.temp+" °C"],["Altitude",M0.alt+" m"],["Humidity",M0.hum+" %"],["Latitude",Math.abs(M0.lat)+"° "+(M0.lat<0?"S":"N")]].map(([k,v])=>`<div>${k} <b style="color:var(--ink)">${v}</b></div>`).join("");}
+  $("ws").value=S.wtxt??(S.ws?String(S.ws):"");
+  $("wdir").value=S.wdir;$("tel").value=S.tel??"";$("myel").value=S.myel??"";$("brg").value=S.brg===null?"":S.brg;
+  for(const b of $("wq").children)b.setAttribute("aria-pressed",+b.dataset.d===S.wdir);
+  $("map").value=S.map;const M=MAPS.find(m=>m.id===S.map);
+  $("mapNote").textContent=M&&M.note?M.note:M&&M.base?("This map's wind: about "+M.base+" m/s, gusting up to "+(M.base+M.gust)+" m/s"+(M.period?" over roughly "+M.period+" s":"")+", and the direction swings too. Everyone on the server gets the same wind; read the live value off the B-TAK."):"";
+  for(const b of $("spin").children)b.setAttribute("aria-pressed",+b.dataset.s===S.spin);
+  $("noWind").setAttribute("aria-pressed",!S.ws);
+}
+$("noWind").addEventListener("click",()=>{if(S.ws){S.lastW=S.wtxt;S.wtxt="";S.ws=S.wlo=S.whi=0;}else{S.wtxt=S.lastW||"";const w=parseWind(S.wtxt);S.ws=w.mid;S.wlo=w.lo;S.whi=w.hi;}syncInputs();render();});
+$("ws").addEventListener("change",()=>syncInputs());
+$("spin").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.spin=+b.dataset.s;syncInputs();render();});
+const setR=v=>{S.range=Math.max(50,Math.min(1800,Math.round(v)));$("slider").value=S.range;$("range").value=S.range;render();};
+$("range").addEventListener("input",e=>{const v=+e.target.value;if(v>=50){S.range=Math.min(1800,v);$("slider").value=S.range;render();}});
+$("range").addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();setR(S.range+(e.key==="ArrowUp"?1:-1)*(e.shiftKey?50:10));}});
+$("range").addEventListener("focus",e=>e.target.select());
+$("slider").addEventListener("input",e=>setR(+e.target.value));
+document.querySelector(".steps").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setR(S.range+ +b.dataset.step);});
+for(const k of["te","tw"])$(k).addEventListener("input",e=>{const v=parseFloat(e.target.value);S[k]=isNaN(v)?0:v;render();});
+function parseWind(t){const m=String(t||"").replace(",",".").match(/(\d+(?:\.\d+)?)\s*(?:(?:-|–|—|to)\s*(\d+(?:\.\d+)?))?/i);if(!m)return{lo:0,hi:0,mid:0};const a=+m[1],b=m[2]!==undefined?+m[2]:a;const lo=Math.min(a,b),hi=Math.max(a,b);return{lo,hi,mid:(lo+hi)/2};}
+$("ws").addEventListener("input",e=>{S.wtxt=e.target.value;const w=parseWind(S.wtxt);S.ws=w.mid;S.wlo=w.lo;S.whi=w.hi;$("noWind").setAttribute("aria-pressed",!S.ws);render();});
+for(const k of["tel","myel"])$(k).addEventListener("input",e=>{const v=parseFloat(e.target.value);S[k]=isNaN(v)?null:v;render();});
+$("brg").addEventListener("input",e=>{const v=parseFloat(e.target.value);S.brg=isNaN(v)?null:((v%360)+360)%360;render();});
+$("wdir").addEventListener("input",e=>{const v=parseFloat(e.target.value);S.wdir=isNaN(v)?0:((v%360)+360)%360;for(const b of $("wq").children)b.setAttribute("aria-pressed",+b.dataset.d===S.wdir);render();});
+$("wq").innerHTML=[["N",0],["NE",45],["E",90],["SE",135],["S",180],["SW",225],["W",270],["NW",315]].map(([n,d])=>`<button data-d="${d}" style="min-height:36px;padding:0 9px">${n}</button>`).join("");
+$("wq").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.wdir=+b.dataset.d;syncInputs();render();});
+$("map").innerHTML=MAPS.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+$("map").addEventListener("change",e=>{S.map=e.target.value;const M=MAPS.find(m=>m.id===S.map);if(M&&M.temp!==undefined)Object.assign(S,{temp:M.temp,alt:M.alt,hum:M.hum,lat:M.lat});syncInputs();render();});
+$("tb").addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;setR(+tr.dataset.r);$("range").focus();});
+drawProfiles();syncInputs();render();
+}
+</script>
+</body>
+</html>
