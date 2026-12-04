@@ -681,7 +681,7 @@ function updStrip(){
   const p=MP();
   const ok=$("oW").style.display!=="block"&&t("oC")!=="—";
   let html;
-  if(!p||!p.m)html=`<span class="sk">Tap your mortar on the map to start.</span>`;
+  if(!p||!p.m)html=`<span class="sk">Tap your mortar on the map, or type its grid below, to start.</span>`;
   else if(!p.t&&S.R==null)html=`<span class="sk">Now tap the target.</span>`;
   else if(!ok)html=`<span class="sw">${$("oW").textContent||"—"}</span>`;
   else{
