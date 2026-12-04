@@ -100,6 +100,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .tmv{font-size:30px;font-weight:700}
 .camt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 8px}.camt button{font-family:"Saira Condensed",sans-serif;font-size:18px;min-height:40px}
 .ccomp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}.ccomp button{font-family:"Saira Condensed",sans-serif;font-size:22px;font-weight:700;min-height:52px}.cmid{display:flex;align-items:center;justify-content:center;text-align:center;font:700 12px "Saira Condensed",sans-serif;opacity:.6;line-height:1.1}
+.ccorr{margin-top:16px;padding-top:14px;border-top:1px solid #333}.ccorrh{font:700 13px "Saira Condensed",sans-serif;letter-spacing:.12em;color:#ffd23f}.ccorr .corr{color:#fff;margin:6px 0 10px}.ccorr .camt button{white-space:nowrap;padding:0 4px}.ccorr button[aria-pressed=true]{background:#ffd23f;color:#000;border-color:#ffd23f}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .cgrid button{font-family:"Saira Condensed",sans-serif;font-size:19px}
 .corr{font-size:20px;font-weight:600;margin:4px 0 10px}
@@ -235,6 +236,17 @@ summary{cursor:pointer;min-height:32px}
         <div><label for="myel">Mortar ELEV</label><input id="myel" class="num xs" type="number" inputmode="decimal" placeholder="—"></div>
       </div>
       <p class="hint" id="rhint">Both ELEVs come from the B-TAK cursor grid. Leave them blank for flat ground.</p>
+      <div class="ccorr"><div class="ccorrh">CORRECTIONS</div>
+      <p class="hint">If the rounds land off, pick how far, then tap the direction to move the impact. Taps add up.</p>
+      <div class="camt" id="camt"><button type="button" data-m="10" aria-pressed="true">10 m</button><button type="button" data-m="25">25 m</button><button type="button" data-m="50">50 m</button><button type="button" data-m="100">100 m</button></div>
+      <div class="ccomp" id="ccomp">
+        <button type="button" data-d="315">NW</button><button type="button" data-d="0">N</button><button type="button" data-d="45">NE</button>
+        <button type="button" data-d="270">W</button><span class="cmid">MOVE<br>SHOT</span><button type="button" data-d="90">E</button>
+        <button type="button" data-d="225">SW</button><button type="button" data-d="180">S</button><button type="button" data-d="135">SE</button>
+      </div>
+      <p class="corr num" id="corr">No correction</p>
+      <button id="clr" type="button">Clear corrections</button>
+      </div>
     </div>
 
     <div class="lcd" aria-live="polite">
@@ -255,27 +267,6 @@ summary{cursor:pointer;min-height:32px}
   </div>
 </section>
 
-<section class="band">
-  <div class="stack">
-  <div class="panel">
-    <h2>Corrections</h2>
-    <details open>
-      <summary><b>Move the shot by compass direction</b></summary>
-      <p class="small">If the rounds land off, pick how far, then tap the direction to move the impact. Taps add up.</p>
-      <div class="camt" id="camt"><button type="button" data-m="10" aria-pressed="true">10 m</button><button type="button" data-m="25">25 m</button><button type="button" data-m="50">50 m</button><button type="button" data-m="100">100 m</button></div>
-      <div class="ccomp" id="ccomp">
-        <button type="button" data-d="315">NW</button><button type="button" data-d="0">N</button><button type="button" data-d="45">NE</button>
-        <button type="button" data-d="270">W</button><span class="cmid">MOVE<br>SHOT</span><button type="button" data-d="90">E</button>
-        <button type="button" data-d="225">SW</button><button type="button" data-d="180">S</button><button type="button" data-d="135">SE</button>
-      </div>
-      <p class="corr num" id="corr">No correction</p>
-      <button id="clr" type="button">Clear corrections</button>
-    </details>
-  </div>
-
-  </div>
-
-</section>
 
 <section class="band">
   <div class="panel" id="how">
