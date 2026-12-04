@@ -100,7 +100,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .tmv{font-size:30px;font-weight:700}
 .camt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 8px}.camt button{font-family:"Saira Condensed",sans-serif;font-size:18px;min-height:40px}
 .ccomp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}.ccomp button{font-family:"Saira Condensed",sans-serif;font-size:22px;font-weight:700;min-height:52px}.cmid{display:flex;align-items:center;justify-content:center;text-align:center;font:700 12px "Saira Condensed",sans-serif;opacity:.6;line-height:1.1}
-.ccorr{margin-top:16px;padding-top:14px;border-top:1px solid #333}.ccorrh{font:700 13px "Saira Condensed",sans-serif;letter-spacing:.12em;color:#ffd23f}.ccorr .corr{color:#fff;margin:6px 0 10px}.ccorr .camt button{white-space:nowrap;padding:0 4px}.ccorr button[aria-pressed=true]{background:#ffd23f;color:#000;border-color:#ffd23f}
+.ccorr{padding:6px 10px 8px}.ccorr .wk{margin-bottom:3px}.ccorr .camt{margin:0 0 4px;gap:3px}.ccorr .camt button{font-size:12px;min-height:24px;padding:0 2px}.ccorr .ccomp{gap:3px;margin:0}.ccorr .ccomp button{font-size:14px;min-height:28px;padding:0}.ccorr .ccomp .cmid{font:700 11px "Saira Condensed",sans-serif;color:#000;opacity:1;background:#bbb}.ccorr .corr{color:#ffd23f;font-size:12px;margin:4px 0 0;min-height:0}.mside .mstrip>:only-child{grid-column:1/-1}.mside .mstrip{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:start}.ccorr .camt button{white-space:nowrap;padding:0 4px}.ccorr button[aria-pressed=true]{background:#ffd23f;color:#000;border-color:#ffd23f}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .cgrid button{font-family:"Saira Condensed",sans-serif;font-size:19px}
 .corr{font-size:20px;font-weight:600;margin:4px 0 10px}
@@ -161,7 +161,7 @@ summary{cursor:pointer;min-height:32px}
 .gform input{font:700 24px "Saira Condensed",sans-serif;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:6px 10px;min-height:44px;width:100%}
 .gbt{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gbt button{min-height:40px}
 .gerr{font:600 13px Barlow,sans-serif;color:#ff6b6b;min-height:0}
-#mapBand{padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px;align-items:stretch}
+#mapBand{padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px;align-items:start}
 #mapBand .mside{display:flex;flex-direction:column;gap:10px}
 .fire2{min-height:56px;background:#b3141b;border:1px solid #d4262d;color:#fff;font:700 22px "Saira Condensed",sans-serif;letter-spacing:.06em;border-radius:12px}
 .fire2:hover{background:#cf1d25}
@@ -221,7 +221,7 @@ summary{cursor:pointer;min-height:32px}
       <div class="cgm num" id="cgm"></div>
     </div>
   </div>
-  <div class="mside"><div class="wbox"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div id="wq" hidden></div></div><form class="gform" id="gform" autocomplete="off"><label for="gin">Type a grid</label><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211"><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div><div class="gerr" id="gerr"></div></form><div class="mstrip num" id="mstrip" aria-live="polite"></div><button id="fire2" type="button" class="fire2">FIRE</button><div class="num tm2" id="tm2"></div></div>
+  <div class="mside"><div class="wbox"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div id="wq" hidden></div></div><div class="mstrip num" id="mstrip" aria-live="polite"></div><div class="wbox ccorr"><div class="wk">CORRECTIONS</div><div class="camt" id="camt"><button type="button" data-m="10" aria-pressed="true">10 m</button><button type="button" data-m="25">25 m</button><button type="button" data-m="50">50 m</button><button type="button" data-m="100">100 m</button></div><div class="ccomp" id="ccomp"><button type="button" data-d="315">NW</button><button type="button" data-d="0">N</button><button type="button" data-d="45">NE</button><button type="button" data-d="270">W</button><button id="clr" type="button" class="cmid">CLEAR</button><button type="button" data-d="90">E</button><button type="button" data-d="225">SW</button><button type="button" data-d="180">S</button><button type="button" data-d="135">SE</button></div><p class="corr num" id="corr">No correction</p></div><button id="fire2" type="button" class="fire2">FIRE</button><div class="num tm2" id="tm2"></div><form class="gform" id="gform" autocomplete="off"><label for="gin">Type a grid</label><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211"><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div><div class="gerr" id="gerr"></div></form></div>
 </section>
 
 <section class="band">
@@ -236,17 +236,6 @@ summary{cursor:pointer;min-height:32px}
         <div><label for="myel">Mortar ELEV</label><input id="myel" class="num xs" type="number" inputmode="decimal" placeholder="—"></div>
       </div>
       <p class="hint" id="rhint">Both ELEVs come from the B-TAK cursor grid. Leave them blank for flat ground.</p>
-      <div class="ccorr"><div class="ccorrh">CORRECTIONS</div>
-      <p class="hint">If the rounds land off, pick how far, then tap the direction to move the impact. Taps add up.</p>
-      <div class="camt" id="camt"><button type="button" data-m="10" aria-pressed="true">10 m</button><button type="button" data-m="25">25 m</button><button type="button" data-m="50">50 m</button><button type="button" data-m="100">100 m</button></div>
-      <div class="ccomp" id="ccomp">
-        <button type="button" data-d="315">NW</button><button type="button" data-d="0">N</button><button type="button" data-d="45">NE</button>
-        <button type="button" data-d="270">W</button><span class="cmid">MOVE<br>SHOT</span><button type="button" data-d="90">E</button>
-        <button type="button" data-d="225">SW</button><button type="button" data-d="180">S</button><button type="button" data-d="135">SE</button>
-      </div>
-      <p class="corr num" id="corr">No correction</p>
-      <button id="clr" type="button">Clear corrections</button>
-      </div>
     </div>
 
     <div class="lcd" aria-live="polite">
